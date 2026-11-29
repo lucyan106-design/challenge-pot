@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Bright Slots">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="vendor/supabase-2.117.0.js"></script>
 <title>Bright Slots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
@@ -53,7 +54,29 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .t-egypt{background:radial-gradient(90% 70% at 50% 25%,#2f55c9,#0b1440)}
 .t-pirate{background:radial-gradient(90% 70% at 50% 25%,#1a9fb3,#053241)}
 .t-dragon{background:radial-gradient(90% 70% at 50% 25%,#1fa067,#052a19)}
-.note{text-align:center;font-size:13px;opacity:.55;margin:8px 0 0}
+.note{text-align:center;font-size:13px;margin:8px 0 0;color:#fff4dcaa;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px}
+#uname{font-weight:800;color:var(--gold)}
+#auth{overflow:auto}
+.ahead{text-align:center;margin:clamp(8px,6vh,48px) 0 18px}
+.ahead h1{font:400 clamp(36px,11vw,56px)/1 Rye,Georgia,serif;margin:0;color:var(--gold);text-shadow:0 3px 0 var(--gold2),0 6px 18px #0008}
+.ahead p{margin:8px 0 0;opacity:.8}
+.acard{background:linear-gradient(var(--cab),var(--cab2));border-radius:24px;padding:16px;box-shadow:inset 0 0 0 3px var(--gold2),inset 0 0 0 7px var(--cab),inset 0 0 0 9px var(--gold),0 20px 40px #0009;overflow:auto;min-height:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0006;border-radius:14px;padding:4px;margin:4px 4px 14px}
+.tabs button{background:none;color:var(--txt);font-weight:800}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+.f{display:block;margin:0 4px 12px}
+.f span{display:block;font-size:13px;opacity:.8;margin-bottom:4px}
+.f input,.f select{width:100%;font:inherit;font-size:16px;color:var(--txt);background:#0007;border:1px solid #f2c14e55;border-radius:12px;padding:12px;min-height:48px}
+.f input:focus,.f select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.chk{display:flex;align-items:center;gap:10px;margin:2px 4px 12px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:#f2c14e}
+#authForm .up{display:none}
+#authForm.signup .up{display:block}
+#authForm.signup .chk.up{display:flex}
+.aerr{min-height:20px;margin:0 4px 8px;font-size:14px;color:#ffb4a8}
+.aerr.ok{color:#9ef0b8}
+#aGo{width:100%}
+.link{display:block;margin:10px auto 0;background:none;color:var(--txt);opacity:.8;text-decoration:underline;font-size:14px;min-height:40px}
 
 /* game */
 .gtop{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex:none}
@@ -129,18 +152,48 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dep.ok{background:linear-gradient(#ffe08a,#f2c14e);box-shadow:0 5px 0 #7a5410}
 .sum{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
 .demo{display:block;text-align:center;margin-top:10px;font-size:13px;opacity:.55}
+.curbtn{min-height:32px;padding:0 10px;border-radius:99px;background:#ffffff18;color:var(--txt);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff33}
+.curline{margin:-6px 0 12px;display:flex;align-items:center;gap:6px}
+.curs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.curs button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;min-height:56px;background:#ffffff10;color:var(--txt);box-shadow:inset 0 0 0 1px #ffffff30}
+.curs button b{font-size:22px;min-width:38px;color:#f2c14e}
+.curs button span{font-size:14px;line-height:1.2}
+.curs button span small{display:block;opacity:.7;font-size:13px}
+.curs button[aria-pressed=true]{background:#f2c14e;color:#2b0a10}
+.curs button[aria-pressed=true] b{color:#2b0a10}
 @media(prefers-reduced-motion:reduce){.bulbs i,.cell.hit svg{animation:none}}
 </style>
 </head>
 <body data-game="classic">
 <div class="wrap">
-  <section class="view on" id="lobby">
+  <section class="view" id="auth">
+    <header class="ahead"><h1>Bright Slots</h1><p>Intră în cont ca să joci</p></header>
+    <div class="acard">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabIn" aria-selected="true">Intră</button>
+        <button role="tab" id="tabUp" aria-selected="false">Cont nou</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="f up"><span>Nume de utilizator</span><input id="aUser" autocomplete="username" maxlength="20" placeholder="ex. lucian"></label>
+        <label class="f"><span>Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="nume@exemplu.com"></label>
+        <label class="f"><span>Parolă</span><input id="aPass" type="password" autocomplete="current-password" placeholder="minim 8 caractere"></label>
+        <label class="f up"><span>Monedă</span><select id="aCur"></select></label>
+        <label class="chk up"><input type="checkbox" id="aAdult"><span>Confirm că am peste 18 ani</span></label>
+        <p class="aerr" id="aErr" role="alert"></p>
+        <button class="spin" id="aGo" type="submit">INTRĂ</button>
+        <button type="button" class="link" id="aForgot">Am uitat parola</button>
+      </form>
+    </div>
+    <p class="note">Mod demo · bani virtuali</p>
+  </section>
+
+  <section class="view" id="lobby">
     <header class="lhead">
       <h1>Bright Slots</h1>
       <div class="wallet"><span class="pill" id="lBal">£0.00</span><button class="dep" id="lDep">Depune</button></div>
     </header>
     <div class="games" id="games"></div>
-    <p class="note">Mod demo · bani virtuali</p>
+    <p class="note"><span id="uname"></span> · <button class="curbtn" id="curBtn">Monedă: GBP</button> · <button class="curbtn" id="logout">Ieși din cont</button></p>
   </section>
 
   <section class="view" id="game">
@@ -187,6 +240,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="sheet">
     <div class="sh-head"><h2 id="cashT">Depunere</h2><button id="cashX" aria-label="Închide">×</button></div>
     <div class="bal"><span>Sold</span><b id="cBal">£0.00</b></div>
+    <p class="lbl curline">Monedă: <b id="cCur">GBP</b> · <button class="curbtn" id="curBtn2">schimbă</button></p>
     <p class="lbl">Suma</p>
     <div class="amts" id="amts"></div>
     <p class="lbl">Metodă</p>
@@ -198,6 +252,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="spin" id="dep">DEPUNE £20.00</button>
     <div class="sum"><span>Total depus: <b id="cDep">£0.00</b></span><span>Rezultat: <b id="cNet">£0.00</b></span></div>
     <small class="demo">Mod demo: nu se procesează nicio plată reală</small>
+  </div>
+</div>
+<div class="cash" id="curSheet" role="dialog" aria-modal="true" aria-labelledby="curT">
+  <div class="sheet">
+    <div class="sh-head"><h2 id="curT">Alege moneda</h2><button id="curX" aria-label="Închide">×</button></div>
+    <p class="lbl" id="curHint">Am ales moneda după țara în care ești. O poți schimba oricând.</p>
+    <div class="curs" id="curs"></div>
+    <small class="demo">Soldul se convertește aproximativ la schimbare</small>
   </div>
 </div>
 <div class="big" id="big"><div><span id="bigT">BIG WIN</span><b id="bigN">0</b><small>Atinge ca să continui</small></div></div>
@@ -304,18 +366,46 @@ const ART = {
 const svgOf = (gid, id) => `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[gid][id]}</svg>`;
 
 const $ = id => document.getElementById(id);
-const LBETS = [1,2,5,10,20,50], LSTEPS = [1,5,10,15,20,25];
-let st = {credits:0, deposited:0, lineBet:1, lines:25, sound:true, turbo:false, game:'classic'};
+// Currencies: amounts are kept in the chosen currency's minor units (pence, cents, bani…).
+// rate = approx. units per £1, used only to convert the demo balance when switching.
+const CURS = {
+  GBP:{name:'Liră sterlină', where:'Regatul Unit', pre:'£', suf:'', dec:'.', minor:'p', rate:1, bets:[1,2,5,10,20,50], dep:[5,10,20,50,100,200]},
+  EUR:{name:'Euro', where:'Zona euro', pre:'€', suf:'', dec:'.', minor:'c', rate:1.17, bets:[1,2,5,10,20,50], dep:[5,10,20,50,100,200]},
+  RON:{name:'Leu românesc', where:'România', pre:'', suf:' lei', dec:',', minor:' bani', rate:5.9, bets:[5,10,25,50,100,250], dep:[25,50,100,250,500,1000]},
+  USD:{name:'Dolar american', where:'SUA', pre:'$', suf:'', dec:'.', minor:'¢', rate:1.3, bets:[1,2,5,10,20,50], dep:[5,10,20,50,100,200]},
+  PLN:{name:'Zlot polonez', where:'Polonia', pre:'', suf:' zł', dec:',', minor:' gr', rate:5, bets:[5,10,25,50,100,250], dep:[20,50,100,200,500,1000]},
+  CHF:{name:'Franc elvețian', where:'Elveția', pre:'CHF ', suf:'', dec:'.', minor:' Rp', rate:1.1, bets:[1,2,5,10,20,50], dep:[5,10,20,50,100,200]}
+};
+const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+function detectCur(){
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+  const byTz = {'Europe/London':'GBP','Europe/Belfast':'GBP','Europe/Bucharest':'RON','Europe/Chisinau':'RON','Europe/Warsaw':'PLN','Europe/Zurich':'CHF'};
+  if (byTz[tz]) return byTz[tz];
+  if (tz.startsWith('America/')) return 'USD';
+  const reg = ((navigator.language||'').split('-')[1]||'').toUpperCase();
+  const byReg = {GB:'GBP',RO:'RON',MD:'RON',US:'USD',PL:'PLN',CH:'CHF',LI:'CHF'};
+  if (byReg[reg]) return byReg[reg];
+  if (EURO.includes(reg) || tz.startsWith('Europe/')) return 'EUR';
+  return 'GBP';
+}
+const LUCK_KEYS = [1,2,5,10,20,50], LSTEPS = [1,5,10,15,20,25];
+let LBETS = CURS.GBP.bets, C = CURS.GBP;
+let st = {credits:0, deposited:0, lineBet:1, lines:25, sound:true, turbo:false, game:'classic', cur:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('brightSlots5')||'{}')); } catch(e){}
 delete st.bet;
-if (!LBETS.includes(st.lineBet)) st.lineBet = 1;
+let firstCur = false;
+if (!CURS[st.cur]) { firstCur = !st.cur; st.cur = st.credits ? 'GBP' : detectCur(); }
+C = CURS[st.cur]; LBETS = C.bets;
+if (!LBETS.includes(st.lineBet)) st.lineBet = LBETS[0];
 if (!LSTEPS.includes(st.lines)) st.lines = 25;
 if (!GAMES[st.game]) st.game = 'classic';
 if (st.credits && !st.deposited) st.deposited = st.credits;
-const save = () => { try { localStorage.setItem('brightSlots5', JSON.stringify(st)); } catch(e){} };
+let syncT = null;
+const save = () => { try { localStorage.setItem('brightSlots5', JSON.stringify(st)); } catch(e){} clearTimeout(syncT); syncT = setTimeout(syncPlayer, 1200); };
 const tb = () => st.lineBet*st.lines;
-const money = c => (c<0?'−':'') + '£' + (Math.abs(c)/100).toFixed(2);
-const pence = c => c < 100 ? c + 'p' : money(c);
+const money = c => { const v = (Math.abs(c)/100).toFixed(2); return (c<0?'−':'') + C.pre + (C.dec===','?v.replace('.',','):v) + C.suf; };
+const pence = c => c < 100 ? c + C.minor : money(c);
+const luck = lb => LUCK_KEYS[Math.max(0, LBETS.indexOf(lb))];
 
 let gid = st.game, G = GAMES[gid];
 let spinning = false, auto = false, actx = null, fs = 0, fsTotal = 0, fsWin = 0, fsLB = 1, fsLines = 25, showTimer = null, bigResolve = null;
@@ -337,6 +427,7 @@ function fillReels(){ reels.forEach(r => { r.vis = [0,1,2].map(() => { const x =
 // ---------- lobby ----------
 $('games').innerHTML = Object.entries(GAMES).map(([id,g]) =>
   `<button class="tile t-${id}" data-g="${id}"><i>${g.tag}</i><span class="art">${svgOf(id,'h2')}${svgOf(id,'h3')}${svgOf(id,'wild')}</span><b>${g.name}</b><small>${g.desc}</small></button>`).join('');
+function showView(id){ ['auth','lobby','game'].forEach(v => $(v).classList.toggle('on', v===id)); }
 function showLobby(){
   if (spinning || fs) return;
   auto = false; $('auto').setAttribute('aria-pressed', false); clearShow();
@@ -494,9 +585,9 @@ async function spin(){
   if (free) fs--; else st.credits -= bet;
   $('last').textContent = money(0); render(); save();
   msg(free ? 'Rotire gratuită…' : 'Se învârte…', false);
-  const g = grid(lineBet, G);
+  const g = grid(luck(lineBet), G);
   const quick = st.turbo || free;
-  await Promise.all(reels.map((r,i) => spinReel(r,i,g[i],quick,lineBet)));
+  await Promise.all(reels.map((r,i) => spinReel(r,i,g[i],quick,luck(lineBet))));
   const res = evaluate(g, lineBet, mult, nLines, G);
   st.credits += res.total; if (free) fsWin += res.total;
   $('last').textContent = money(res.total);
@@ -538,9 +629,30 @@ $('sound').addEventListener('click', () => { st.sound = !st.sound; if (st.sound)
 document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && $('game').classList.contains('on')) { e.preventDefault(); spin(); } });
 
 // ---------- cashier (demo deposits, no real payment) ----------
-const AMTS = [500,1000,2000,5000,10000,20000];
-let depAmt = 2000, depBusy = false, depT = null;
-$('amts').innerHTML = AMTS.map(a => `<button data-a="${a}">${money(a).replace('.00','')}</button>`).join('');
+let depAmt = 0, depBusy = false, depT = null;
+function buildAmts(){
+  const A = C.dep.map(x => x*100); if (!A.includes(depAmt)) depAmt = A[2];
+  $('amts').innerHTML = A.map(a => `<button data-a="${a}">${money(a).replace(/[.,]00/,'')}</button>`).join('');
+}
+buildAmts();
+// ----- currency picker -----
+function renderCurs(){
+  $('curs').innerHTML = Object.entries(CURS).map(([k,c]) => `<button data-c="${k}" aria-pressed="${k===st.cur}"><b>${(c.pre||c.suf).trim()}</b><span>${c.name}<small>${k} · ${c.where}</small></span></button>`).join('');
+  $('curBtn').textContent = `Monedă: ${st.cur}`; $('cCur').textContent = st.cur;
+}
+function openCur(first){ if (spinning || fs) return; $('curHint').style.display = first ? '' : 'none'; renderCurs(); $('curSheet').classList.add('on'); }
+function setCur(k){
+  if (!CURS[k] || k === st.cur) return;
+  const r = CURS[k].rate / C.rate, i = Math.max(0, LBETS.indexOf(st.lineBet));
+  st.credits = Math.round(st.credits*r); st.deposited = Math.round(st.deposited*r);
+  st.cur = k; C = CURS[k]; LBETS = C.bets; st.lineBet = LBETS[i];
+  save(); buildAmts(); renderCurs(); renderCash(); render(); beep(620,.06,'sine',.05);
+}
+$('curs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setCur(b.dataset.c); setTimeout(() => $('curSheet').classList.remove('on'), 250); } });
+$('curX').addEventListener('click', () => $('curSheet').classList.remove('on'));
+$('curSheet').addEventListener('click', e => { if (e.target === $('curSheet')) $('curSheet').classList.remove('on'); });
+$('curBtn').addEventListener('click', () => openCur(false));
+$('curBtn2').addEventListener('click', () => { $('cash').classList.remove('on'); openCur(false); });
 function renderCash(){
   $('cBal').textContent = money(st.credits);
   $('cDep').textContent = money(st.deposited);
@@ -569,8 +681,99 @@ $('lDep').addEventListener('click', openCash);
 $('cashX').addEventListener('click', closeCash);
 $('cash').addEventListener('click', e => { if (e.target === $('cash')) closeCash(); });
 
-fillReels(); render();
-if (st.credits < tb()) setTimeout(openCash, 300);
+// ---------- accounts (Supabase) ----------
+const SB_URL = 'https://mbhgumyegmpysncyicrm.supabase.co', SB_KEY = 'sb_publishable_BImfh44GynVqtqXvO-uSTQ_WtuvNxyU';
+const SITE = 'https://lucyan106-design.github.io/challenge-pot/bright-slots/www/';
+let sb = null, user = null, player = null, loaded = false;
+try { sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'brightSlotsAuth'}}); } catch(e){}
+$('aCur').innerHTML = Object.entries(CURS).map(([k,c]) => `<option value="${k}">${k} · ${c.name}</option>`).join('');
+$('aCur').value = detectCur();
+let mode = 'in';
+function setMode(m){
+  mode = m; $('authForm').classList.toggle('signup', m==='up');
+  $('tabIn').setAttribute('aria-selected', m==='in'); $('tabUp').setAttribute('aria-selected', m==='up');
+  $('aGo').textContent = m==='up' ? 'CREEAZĂ CONT' : 'INTRĂ';
+  $('aPass').autocomplete = m==='up' ? 'new-password' : 'current-password';
+  $('aForgot').style.display = m==='up' ? 'none' : '';
+  aMsg('');
+}
+function aMsg(t, ok){ const e = $('aErr'); e.textContent = t; e.className = 'aerr' + (ok ? ' ok' : ''); }
+const ERR = t => /invalid login/i.test(t) ? 'Email sau parolă greșită.' : /already registered|already exists/i.test(t) ? 'Există deja un cont cu acest email.' : /not confirmed/i.test(t) ? 'Confirmă mai întâi contul din emailul primit.' : /rate limit|too many/i.test(t) ? 'Prea multe încercări. Mai încearcă peste câteva minute.' : /fetch|network/i.test(t) ? 'Nu e conexiune la internet.' : t;
+$('tabIn').addEventListener('click', () => setMode('in'));
+$('tabUp').addEventListener('click', () => setMode('up'));
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!sb) return aMsg('Nu e conexiune la server.');
+  const email = $('aEmail').value.trim(), pass = $('aPass').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) return aMsg('Scrie un email valid.');
+  if (pass.length < 8) return aMsg('Parola trebuie să aibă minim 8 caractere.');
+  const btn = $('aGo'); btn.disabled = true;
+  try {
+    if (mode === 'up') {
+      const name = $('aUser').value.trim();
+      if (!/^[\p{L}0-9_.-]{3,20}$/u.test(name)) { aMsg('Numele: 3–20 caractere, fără spații.'); return; }
+      if (!$('aAdult').checked) { aMsg('Trebuie să confirmi că ai peste 18 ani.'); return; }
+      const {data:free} = await sb.rpc('username_available', {name});
+      if (free === false) { aMsg('Numele de utilizator e deja luat.'); return; }
+      const {data, error} = await sb.auth.signUp({email, password:pass, options:{emailRedirectTo:SITE, data:{username:name, currency:$('aCur').value, adult:true}}});
+      if (error) throw error;
+      if (!data.session) { setMode('in'); $('aEmail').value = email; aMsg('Cont creat! Verifică emailul și apasă linkul de confirmare, apoi intră aici.', true); }
+    } else {
+      const {error} = await sb.auth.signInWithPassword({email, password:pass});
+      if (error) throw error;
+    }
+  } catch(err) { aMsg(ERR(err.message || String(err))); }
+  finally { btn.disabled = false; }
+});
+$('aForgot').addEventListener('click', async () => {
+  const email = $('aEmail').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return aMsg('Scrie emailul mai sus, apoi apasă din nou.');
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:SITE});
+  aMsg(error ? ERR(error.message) : 'Ți-am trimis pe email un link de resetare a parolei.', !error);
+});
+$('logout').addEventListener('click', async () => { if (spinning || fs) return; await syncPlayer(); await sb.auth.signOut(); });
+
+async function loadPlayer(){
+  const {data, error} = await sb.from('players').select('*').eq('id', user.id).single();
+  if (error || !data) { aMsg('Nu am putut încărca contul. ' + (error ? ERR(error.message) : '')); return false; }
+  player = data;
+  const set = data.settings || {};
+  st.credits = Number(data.credits); st.deposited = Number(data.deposited);
+  st.cur = CURS[data.currency] ? data.currency : 'GBP'; C = CURS[st.cur]; LBETS = C.bets;
+  for (const k of ['lineBet','lines','sound','turbo','game']) if (set[k] !== undefined) st[k] = set[k];
+  if (!LBETS.includes(st.lineBet)) st.lineBet = LBETS[0];
+  if (!LSTEPS.includes(st.lines)) st.lines = 25;
+  if (!GAMES[st.game]) st.game = 'classic';
+  $('uname').textContent = data.username;
+  loaded = true; buildAmts(); renderCurs(); render();
+  return true;
+}
+async function syncPlayer(){
+  clearTimeout(syncT);
+  if (!sb || !user || !loaded) return;
+  const settings = {lineBet:st.lineBet, lines:st.lines, sound:st.sound, turbo:st.turbo, game:st.game};
+  try { await sb.from('players').update({credits:Math.max(0,st.credits), deposited:st.deposited, currency:st.cur, settings}).eq('id', user.id); } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) syncPlayer(); });
+window.addEventListener('pagehide', syncPlayer);
+
+async function onSession(session){
+  if (session?.user) {
+    if (user?.id === session.user.id && loaded) return;
+    user = session.user;
+    if (await loadPlayer()) { showView('lobby'); if (st.credits < tb()) setTimeout(openCash, 400); }
+    else showView('auth');
+  } else {
+    user = null; player = null; loaded = false; auto = false; fs = 0;
+    st.credits = 0; st.deposited = 0; $('uname').textContent = '';
+    $('cash').classList.remove('on'); $('curSheet').classList.remove('on');
+    setMode('in'); $('aPass').value = ''; showView('auth'); render();
+  }
+}
+fillReels(); renderCurs(); render(); setMode('in');
+if (sb) {
+  sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => onSession(session), 0); });
+  sb.auth.getSession().then(({data}) => onSession(data.session));
+} else { showView('auth'); aMsg('Nu e conexiune la server.'); }
 }
 </script>
 </body>
