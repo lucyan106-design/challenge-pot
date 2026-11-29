@@ -205,7 +205,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <div class="wallet"><span class="pill" id="lBal">£0.00</span><button class="dep" id="lDep">Depune</button></div>
     </header>
     <div class="games" id="games"></div>
-    <p class="note"><span id="uname"></span> · <button class="curbtn" id="curBtn">Monedă: GBP</button> · <button class="curbtn" id="logout">Ieși din cont</button></p>
+    <p class="note"><span id="uname"></span> · <button class="curbtn" id="curBtn">Monedă: GBP</button> · <button class="curbtn" id="logout">Ieși din cont</button> · <button class="curbtn" id="reload">Reîncarcă</button></p>
   </section>
 
   <section class="view" id="game">
@@ -749,6 +749,27 @@ $('cashier').addEventListener('click', () => openCash());
 $('lDep').addEventListener('click', () => openCash());
 $('cashX').addEventListener('click', closeCash);
 $('cash').addEventListener('click', e => { if (e.target === $('cash')) closeCash(); });
+
+// ---------- updates: the iPhone home-screen app has no reload button ----------
+const BUILD = '2026-11-29-2';
+const onWeb = /github\.io$/.test(location.hostname);
+const freshUrl = v => location.pathname + '?v=' + encodeURIComponent(v);
+function reloadNow(v){ syncPlayer().finally(() => location.replace(freshUrl(v || Date.now()))); }
+async function checkUpdate(){
+  if (!onWeb) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
+    const {v} = await r.json();
+    if (v && v !== BUILD) {
+      if (!spinning && !fs && !$('cash').classList.contains('on')) reloadNow(v);
+      else setTimeout(checkUpdate, 15000);
+    }
+  } catch(e){}
+}
+$('reload').addEventListener('click', () => { if (!spinning && !fs) reloadNow(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+setInterval(checkUpdate, 5*60*1000);
+setTimeout(checkUpdate, 2000);
 
 // ---------- accounts (Supabase) ----------
 const SB_URL = 'https://mbhgumyegmpysncyicrm.supabase.co', SB_KEY = 'sb_publishable_BImfh44GynVqtqXvO-uSTQ_WtuvNxyU';
