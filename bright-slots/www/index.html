@@ -152,6 +152,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dep.ok{background:linear-gradient(#ffe08a,#f2c14e);box-shadow:0 5px 0 #7a5410}
 .sum{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
 .demo{display:block;text-align:center;margin-top:10px;font-size:13px;opacity:.55}
+.ctabs{margin:14px 0 0}
+.amts button:disabled{opacity:.3}
+.wdnote{display:none;margin:-6px 0 12px}
+.cash.wd .wdnote{display:block}
+.cash.wd #dep{background:linear-gradient(#ffe08a,#f2c14e 50%,#b9852a);color:#2b0a10;box-shadow:0 5px 0 #7a5410,0 10px 20px #0007}
+.sum{flex-wrap:wrap}
+.hist{margin-top:12px;border-top:1px solid #ffffff1a}
+.hist:empty{display:none}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff12;font-size:14px}
+.hist div span small{display:block;opacity:.6;font-size:13px}
+.hist div b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist .in{color:#9ef0b8}.hist .out{color:#ffd58a}
 .curbtn{min-height:32px;padding:0 10px;border-radius:99px;background:#ffffff18;color:var(--txt);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff33}
 .curline{margin:-6px 0 12px;display:flex;align-items:center;gap:6px}
 .curs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -238,7 +250,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div class="cash" id="cash" role="dialog" aria-modal="true" aria-labelledby="cashT">
   <div class="sheet">
-    <div class="sh-head"><h2 id="cashT">Depunere</h2><button id="cashX" aria-label="Închide">×</button></div>
+    <div class="sh-head"><h2 id="cashT">Casierie</h2><button id="cashX" aria-label="Închide">×</button></div>
+    <div class="tabs ctabs" role="tablist">
+      <button role="tab" id="tDep" aria-selected="true">Depunere</button>
+      <button role="tab" id="tWd" aria-selected="false">Retragere</button>
+    </div>
     <div class="bal"><span>Sold</span><b id="cBal">£0.00</b></div>
     <p class="lbl curline">Monedă: <b id="cCur">GBP</b> · <button class="curbtn" id="curBtn2">schimbă</button></p>
     <p class="lbl">Suma</p>
@@ -249,8 +265,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <button data-m="phone" aria-pressed="false"><svg viewBox="0 0 26 20" aria-hidden="true"><rect x="8" y="1" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13" cy="15.5" r="1.3" fill="currentColor"/></svg>Telefon</button>
       <button data-m="bank" aria-pressed="false"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M3 7l10-5 10 5zM5 8v8M10 8v8M16 8v8M21 8v8M2 18h22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Bancă</button>
     </div>
+    <p class="lbl wdnote" id="wdNote">Retragerea apare în istoric. În modul demo nu se trimit bani reali.</p>
     <button class="spin" id="dep">DEPUNE £20.00</button>
-    <div class="sum"><span>Total depus: <b id="cDep">£0.00</b></span><span>Rezultat: <b id="cNet">£0.00</b></span></div>
+    <div class="sum"><span>Depus: <b id="cDep">£0.00</b></span><span>Retras: <b id="cWd">£0.00</b></span><span>Rezultat: <b id="cNet">£0.00</b></span></div>
+    <div class="hist" id="hist"></div>
     <small class="demo">Mod demo: nu se procesează nicio plată reală</small>
   </div>
 </div>
@@ -390,7 +408,7 @@ function detectCur(){
 }
 const LUCK_KEYS = [1,2,5,10,20,50], LSTEPS = [1,5,10,15,20,25];
 let LBETS = CURS.GBP.bets, C = CURS.GBP;
-let st = {credits:0, deposited:0, lineBet:1, lines:25, sound:true, turbo:false, game:'classic', cur:null};
+let st = {credits:0, deposited:0, withdrawn:0, lineBet:1, lines:25, sound:true, turbo:false, game:'classic', cur:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('brightSlots5')||'{}')); } catch(e){}
 delete st.bet;
 let firstCur = false;
@@ -630,8 +648,13 @@ document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.t
 
 // ---------- cashier (demo deposits, no real payment) ----------
 let depAmt = 0, depBusy = false, depT = null;
+let cashMode = 'dep', wdAmt = 0, txList = [];
 function buildAmts(){
   const A = C.dep.map(x => x*100); if (!A.includes(depAmt)) depAmt = A[2];
+  if (cashMode === 'wd') {
+    $('amts').innerHTML = A.slice(0,5).map(a => `<button data-a="${a}">${money(a).replace(/[.,]00/,'')}</button>`).join('') + `<button data-a="${st.credits}">Tot</button>`;
+    return;
+  }
   $('amts').innerHTML = A.map(a => `<button data-a="${a}">${money(a).replace(/[.,]00/,'')}</button>`).join('');
 }
 buildAmts();
@@ -644,7 +667,7 @@ function openCur(first){ if (spinning || fs) return; $('curHint').style.display 
 function setCur(k){
   if (!CURS[k] || k === st.cur) return;
   const r = CURS[k].rate / C.rate, i = Math.max(0, LBETS.indexOf(st.lineBet));
-  st.credits = Math.round(st.credits*r); st.deposited = Math.round(st.deposited*r);
+  st.credits = Math.round(st.credits*r); st.deposited = Math.round(st.deposited*r); st.withdrawn = Math.round((st.withdrawn||0)*r);
   st.cur = k; C = CURS[k]; LBETS = C.bets; st.lineBet = LBETS[i];
   save(); buildAmts(); renderCurs(); renderCash(); render(); beep(620,.06,'sine',.05);
 }
@@ -653,31 +676,77 @@ $('curX').addEventListener('click', () => $('curSheet').classList.remove('on'));
 $('curSheet').addEventListener('click', e => { if (e.target === $('curSheet')) $('curSheet').classList.remove('on'); });
 $('curBtn').addEventListener('click', () => openCur(false));
 $('curBtn2').addEventListener('click', () => { $('cash').classList.remove('on'); openCur(false); });
+const METH = {card:'Card', phone:'Telefon', bank:'Bancă'};
+const curMeth = () => $('meth').querySelector('[aria-pressed=true]')?.dataset.m || 'card';
+function setCashMode(m){
+  if (depBusy) return; cashMode = m;
+  $('cash').classList.toggle('wd', m==='wd');
+  $('tDep').setAttribute('aria-selected', m==='dep'); $('tWd').setAttribute('aria-selected', m==='wd');
+  if (m==='wd') { const A = C.dep.map(x => x*100).filter(a => a <= st.credits); wdAmt = A.length ? A[A.length-1] : st.credits; }
+  buildAmts(); renderCash();
+}
 function renderCash(){
   $('cBal').textContent = money(st.credits);
-  $('cDep').textContent = money(st.deposited);
-  const net = st.credits - st.deposited; $('cNet').textContent = (net>0?'+':'') + money(net);
-  $('amts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === depAmt));
-  if (!depBusy) { const d = $('dep'); d.className = 'spin'; d.textContent = `DEPUNE ${money(depAmt)}`; d.disabled = false; }
+  $('cDep').textContent = money(st.deposited); $('cWd').textContent = money(st.withdrawn||0);
+  const net = st.credits + (st.withdrawn||0) - st.deposited; $('cNet').textContent = (net>0?'+':'') + money(net);
+  const sel = cashMode==='wd' ? wdAmt : depAmt;
+  $('amts').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.a === sel); if (cashMode==='wd') b.disabled = +b.dataset.a > st.credits || +b.dataset.a <= 0; else b.disabled = false; });
+  if (!depBusy) {
+    const d = $('dep'); d.className = 'spin'; d.disabled = false;
+    if (cashMode==='wd') { d.textContent = st.credits > 0 ? `RETRAGE ${money(wdAmt)}` : 'SOLD ZERO'; d.disabled = !(wdAmt > 0 && wdAmt <= st.credits); }
+    else d.textContent = `DEPUNE ${money(depAmt)}`;
+  }
+  const dt = t => { try { return new Date(t).toLocaleDateString('ro-RO', {day:'numeric', month:'short'}); } catch(e){ return ''; } };
+  $('hist').innerHTML = txList.slice(0,6).map(t => {
+    const fmt = c => { const k = CURS[t.currency] || C, v = (c/100).toFixed(2); return k.pre + (k.dec===','?v.replace('.',','):v) + k.suf; };
+    const out = t.kind === 'withdraw';
+    return `<div><span>${out ? 'Retragere' : 'Depunere'} · ${METH[t.method]||''}<small>${dt(t.created_at)} · ${out ? 'în procesare (demo)' : 'finalizată'}</small></span><b class="${out?'out':'in'}">${out?'−':'+'}${fmt(Number(t.amount))}</b></div>`;
+  }).join('');
 }
-function openCash(){ if (spinning || fs) return; auto = false; $('auto').setAttribute('aria-pressed', false); renderCash(); $('cash').classList.add('on'); }
+async function loadTx(){
+  if (!sb || !user) return;
+  try { const {data} = await sb.from('player_tx').select('kind,amount,currency,method,created_at').eq('player_id', user.id).order('created_at', {ascending:false}).limit(6); if (Array.isArray(data)) { txList = data; renderCash(); } } catch(e){}
+}
+async function addTx(kind, amount, method){
+  const t = {kind, amount, currency:st.cur, method, created_at:new Date().toISOString()};
+  txList.unshift(t); renderCash();
+  if (sb && user) { try { await sb.from('player_tx').insert({player_id:user.id, kind, amount, currency:st.cur, method}); } catch(e){} }
+}
+$('tDep').addEventListener('click', () => setCashMode('dep'));
+$('tWd').addEventListener('click', () => setCashMode('wd'));
+function openCash(mode){ if (spinning || fs) return; auto = false; $('auto').setAttribute('aria-pressed', false); setCashMode(mode==='wd' ? 'wd' : 'dep'); $('cash').classList.add('on'); loadTx(); }
 function closeCash(){ if (depBusy) return; clearTimeout(depT); $('cash').classList.remove('on'); render(); }
-$('amts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || depBusy) return; depAmt = +b.dataset.a; beep(500,.04); renderCash(); });
+$('amts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || depBusy) return; if (cashMode==='wd') wdAmt = +b.dataset.a; else depAmt = +b.dataset.a; beep(500,.04); renderCash(); });
 $('meth').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || depBusy) return; $('meth').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); beep(420,.04); });
 $('dep').addEventListener('click', async () => {
-  if (depBusy) return; depBusy = true;
+  if (depBusy) return;
+  if (cashMode === 'wd') {
+    const amt = wdAmt; if (!(amt > 0 && amt <= st.credits)) return;
+    depBusy = true; const d = $('dep'); d.disabled = true; d.className = 'spin busy'; d.textContent = 'Se procesează…';
+    beep(300,.08,'sine',.05); await wait(1500);
+    st.credits -= amt; st.withdrawn = (st.withdrawn||0) + amt; save(); syncPlayer();
+    depBusy = false; await addTx('withdraw', amt, curMeth());
+    const A = C.dep.map(x => x*100).filter(a => a <= st.credits); wdAmt = A.length ? A[A.length-1] : st.credits;
+    buildAmts(); renderCash();
+    d.className = 'spin ok'; d.textContent = `✓ RETRAGERE ${money(amt)} TRIMISĂ`; d.disabled = true;
+    [880,660,990].forEach((f,k) => beep(f,.12,'sine',.06,k*.1)); buzz([40,40,40]);
+    render(); if ($('game').classList.contains('on')) msg(`Retragere trimisă: ${money(amt)}`, true);
+    depT = setTimeout(renderCash, 2200);
+    return;
+  }
+  depBusy = true;
   const d = $('dep'); d.disabled = true; d.className = 'spin busy'; d.textContent = 'Se procesează…';
   beep(300,.08,'sine',.05);
   await wait(1300);
-  st.credits += depAmt; st.deposited += depAmt; save();
+  st.credits += depAmt; st.deposited += depAmt; save(); addTx('deposit', depAmt, curMeth());
   depBusy = false; renderCash();
   d.className = 'spin ok'; d.textContent = `✓ DEPUS ${money(depAmt)}`; d.disabled = true;
   [660,880,1175].forEach((f,k) => beep(f,.14,'sine',.07,k*.1)); buzz([40,40,80]);
   render(); if ($('game').classList.contains('on')) msg(`Depunere reușită: +${money(depAmt)}`, true);
   depT = setTimeout(closeCash, 1300);
 });
-$('cashier').addEventListener('click', openCash);
-$('lDep').addEventListener('click', openCash);
+$('cashier').addEventListener('click', () => openCash());
+$('lDep').addEventListener('click', () => openCash());
 $('cashX').addEventListener('click', closeCash);
 $('cash').addEventListener('click', e => { if (e.target === $('cash')) closeCash(); });
 
@@ -737,7 +806,7 @@ async function loadPlayer(){
   if (error || !data) { aMsg('Nu am putut încărca contul. ' + (error ? ERR(error.message) : '')); return false; }
   player = data;
   const set = data.settings || {};
-  st.credits = Number(data.credits); st.deposited = Number(data.deposited);
+  st.credits = Number(data.credits); st.deposited = Number(data.deposited); st.withdrawn = Number(data.withdrawn||0); txList = [];
   st.cur = CURS[data.currency] ? data.currency : 'GBP'; C = CURS[st.cur]; LBETS = C.bets;
   for (const k of ['lineBet','lines','sound','turbo','game']) if (set[k] !== undefined) st[k] = set[k];
   if (!LBETS.includes(st.lineBet)) st.lineBet = LBETS[0];
@@ -751,7 +820,7 @@ async function syncPlayer(){
   clearTimeout(syncT);
   if (!sb || !user || !loaded) return;
   const settings = {lineBet:st.lineBet, lines:st.lines, sound:st.sound, turbo:st.turbo, game:st.game};
-  try { await sb.from('players').update({credits:Math.max(0,st.credits), deposited:st.deposited, currency:st.cur, settings}).eq('id', user.id); } catch(e){}
+  try { await sb.from('players').update({credits:Math.max(0,st.credits), deposited:st.deposited, withdrawn:st.withdrawn||0, currency:st.cur, settings}).eq('id', user.id); } catch(e){}
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) syncPlayer(); });
 window.addEventListener('pagehide', syncPlayer);
@@ -764,7 +833,7 @@ async function onSession(session){
     else showView('auth');
   } else {
     user = null; player = null; loaded = false; auto = false; fs = 0;
-    st.credits = 0; st.deposited = 0; $('uname').textContent = '';
+    st.credits = 0; st.deposited = 0; st.withdrawn = 0; txList = []; $('uname').textContent = '';
     $('cash').classList.remove('on'); $('curSheet').classList.remove('on');
     setMode('in'); $('aPass').value = ''; showView('auth'); render();
   }
