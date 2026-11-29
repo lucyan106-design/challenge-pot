@@ -20,10 +20,11 @@
    COLOUR and TYPE: per game — oxblood+brass (Classic), lapis+gold (Egypt), sea teal+parchment (Pirates), jade+gold (Dragon); Rye titles, Archivo controls
    LAYOUT: one screen, no scrolling: lobby grid 2×2; game = top bar, stats, reels, message, bet + spin, toggles; cashier sheet over both */
 :root{color-scheme:dark;--bg1:#a81d31;--bg2:#2a060c;--cab:#5b0f1a;--cab2:#1c0408;--gold:#f2c14e;--gold2:#b9852a;--reel:#fff7e6;--reel2:#cfc2a8;--ink:#2b0a10;--txt:#fff4dc;--vio:#7b2ff7;--h:clamp(40px,min(28vw,calc((100dvh - 450px)/3)),150px)}
-body[data-game=egypt]{--bg1:#1f3a93;--bg2:#070d26;--cab:#14245e;--cab2:#060b20;--reel:#f8ecd0;--reel2:#d9c08e;--ink:#1b1206}
-body[data-game=pirate]{--bg1:#137a8a;--bg2:#04202a;--cab:#0b4454;--cab2:#031820;--reel:#fbf3df;--reel2:#d8c59b;--ink:#10201f}
-body[data-game=dragon]{--bg1:#167a4f;--bg2:#03190f;--cab:#0e4a32;--cab2:#03170e;--reel:#fffaf0;--reel2:#d6cfae;--ink:#0d1f15}
+body[data-game=egypt],html[data-game=egypt]{--bg1:#1f3a93;--bg2:#070d26;--cab:#14245e;--cab2:#060b20;--reel:#f8ecd0;--reel2:#d9c08e;--ink:#1b1206}
+body[data-game=pirate],html[data-game=pirate]{--bg1:#137a8a;--bg2:#04202a;--cab:#0b4454;--cab2:#031820;--reel:#fbf3df;--reel2:#d8c59b;--ink:#10201f}
+body[data-game=dragon],html[data-game=dragon]{--bg1:#167a4f;--bg2:#03190f;--cab:#0e4a32;--cab2:#03170e;--reel:#fffaf0;--reel2:#d6cfae;--ink:#0d1f15}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg2);transition:background .4s}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg2) 70%);color:var(--txt);font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;justify-content:center;-webkit-user-select:none;user-select:none;transition:background .4s}
 .wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
@@ -339,12 +340,12 @@ $('games').innerHTML = Object.entries(GAMES).map(([id,g]) =>
 function showLobby(){
   if (spinning || fs) return;
   auto = false; $('auto').setAttribute('aria-pressed', false); clearShow();
-  document.body.dataset.game = 'classic';
+  document.body.dataset.game = 'classic'; document.documentElement.dataset.game = 'classic';
   $('game').classList.remove('on'); $('lobby').classList.add('on'); render();
 }
 function openGame(id){
   gid = id; G = GAMES[id]; st.game = id; save();
-  document.body.dataset.game = id;
+  document.body.dataset.game = id; document.documentElement.dataset.game = id;
   $('gname').textContent = G.name;
   $('lobby').classList.remove('on'); $('game').classList.add('on');
   fillReels(); clearShow(); $('last').textContent = money(0);
