@@ -316,28 +316,28 @@ body::before{content:"";position:fixed;inset:-50%;background:repeating-conic-gra
 const LUCK_W = {1:6.8, 2:6.2, 5:5.6, 10:4.3, 20:3.9, 50:3.5};
 const LUCK_T = {1:7.2, 2:6.4, 5:5.5, 10:4, 20:4, 50:4};
 const GAMES = {
-  classic:{ name:'Bright Classic', tag:'Clasic', desc:'Fructe și șeptari · rotiri ×2', k:0.6, wildK:1, topK:1, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
+  classic:{ name:'Bright Classic', tag:'Clasic', desc:'Fructe și șeptari · rotiri ×2', k:1.08, wildK:1, topK:1, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
     sym:[['s1',24,[5,20,60],'Cireșe'],['s2',24,[5,20,60],'Lămâie'],['s3',20,[8,30,100],'Prună'],['s4',14,[12,50,150],'Clopoțel'],
          ['h1',10,[20,75,250],'BAR'],['h2',11,[20,80,300],'Șeptar'],['h3',0,[50,200,1000],'Diamant'],['wild',0,[50,250,2000],'WILD'],['scatter',4.6,null,'BONUS']] },
-  egypt:{ name:'Comoara Faraonului', tag:'Volatil', desc:'Câștiguri rare, mari · rotiri ×3', k:0.82, wildK:.8, topK:.7, fsMult:3, fs:{3:[12,2],4:[18,10],5:[25,50]},
+  egypt:{ name:'Comoara Faraonului', tag:'Volatil', desc:'Câștiguri rare, mari · rotiri ×3', k:1.48, wildK:.8, topK:.7, fsMult:3, fs:{3:[12,2],4:[18,10],5:[25,50]},
     sym:[['s1',22,[3,12,40],'J'],['s2',22,[3,12,40],'Q'],['s3',22,[5,18,60],'K'],['s4',22,[6,22,80],'A'],
          ['h1',10,[25,100,400],'Ankh'],['h2',8,[40,160,700],'Ochiul lui Horus'],['h3',0,[100,500,3000],'Scarabeu'],['wild',0,[100,600,5000],'WILD'],['scatter',4.0,null,'BONUS']] },
-  pirate:{ name:'Insula Piraților', tag:'Echilibrat', desc:'Comori la fiecare pas · rotiri ×2', k:0.64, wildK:1, topK:.9, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
+  pirate:{ name:'Insula Piraților', tag:'Echilibrat', desc:'Comori la fiecare pas · rotiri ×2', k:1.15, wildK:1, topK:.9, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
     sym:[['s1',24,[5,18,60],'J'],['s2',24,[5,18,60],'Q'],['s3',20,[7,25,80],'K'],['s4',16,[9,35,120],'A'],
          ['h1',11,[18,70,250],'Ancoră'],['h2',9,[25,100,350],'Perlă'],['h3',0,[60,250,1200],'Cufăr'],['wild',0,[60,300,2500],'WILD'],['scatter',4.6,null,'BONUS']] },
-  dragon:{ name:'Dragonul Norocos', tag:'Câștig des', desc:'Multe câștiguri mici · 15+ rotiri', k:0.58, wildK:1.25, topK:1.1, fsMult:2, fs:{3:[15,2],4:[20,5],5:[30,20]},
+  dragon:{ name:'Dragonul Norocos', tag:'Câștig des', desc:'Multe câștiguri mici · 15+ rotiri', k:1.04, wildK:1.25, topK:1.1, fsMult:2, fs:{3:[15,2],4:[20,5],5:[30,20]},
     sym:[['s1',32,[3,10,30],'J'],['s2',30,[3,10,30],'Q'],['s3',16,[4,14,40],'K'],['s4',12,[5,18,50],'A'],
          ['h1',10,[10,35,120],'Monedă'],['h2',8,[15,50,180],'Lampion'],['h3',0,[30,120,600],'Lingou'],['wild',0,[40,150,1000],'WILD'],['scatter',5.2,null,'BONUS']] },
-  jewels:{ name:'Bijuteriile Reginei', tag:'Nou · Strălucitor', desc:'Pietre prețioase · rotiri ×2', isNew:1, k:0.64, wildK:1, topK:.9, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
+  jewels:{ name:'Bijuteriile Reginei', tag:'Nou · Strălucitor', desc:'Pietre prețioase · rotiri ×2', isNew:1, k:1.15, wildK:1, topK:.9, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
     sym:[['s1',24,[5,18,60],'Smarald'],['s2',24,[5,18,60],'Safir'],['s3',20,[7,25,80],'Ametist'],['s4',16,[9,35,120],'Topaz'],
          ['h1',11,[18,70,250],'Rubin'],['h2',9,[25,100,350],'Coroană'],['h3',0,[60,250,1200],'Diamant'],['wild',0,[60,300,2500],'WILD'],['scatter',4.6,null,'BONUS']] },
-  western:{ name:'Vestul Sălbatic', tag:'Nou · Volatil', desc:'Steaua șerifului · rotiri ×3', isNew:1, k:0.82, wildK:.8, topK:.7, fsMult:3, fs:{3:[12,2],4:[18,10],5:[25,50]},
+  western:{ name:'Vestul Sălbatic', tag:'Nou · Volatil', desc:'Steaua șerifului · rotiri ×3', isNew:1, k:1.48, wildK:.8, topK:.7, fsMult:3, fs:{3:[12,2],4:[18,10],5:[25,50]},
     sym:[['s1',22,[3,12,40],'J'],['s2',22,[3,12,40],'Q'],['s3',22,[5,18,60],'K'],['s4',22,[6,22,80],'A'],
          ['h1',10,[25,100,400],'Potcoavă'],['h2',8,[40,160,700],'Cactus'],['h3',0,[100,500,3000],'Stea de șerif'],['wild',0,[100,600,5000],'WILD'],['scatter',4.0,null,'BONUS']] },
-  space:{ name:'Galaxia', tag:'Nou', desc:'Planete și cristale · rotiri ×2', isNew:1, k:0.6, wildK:1, topK:1, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
+  space:{ name:'Galaxia', tag:'Nou', desc:'Planete și cristale · rotiri ×2', isNew:1, k:1.08, wildK:1, topK:1, fsMult:2, fs:{3:[10,2],4:[15,10],5:[20,50]},
     sym:[['s1',24,[5,20,60],'J'],['s2',24,[5,20,60],'Q'],['s3',20,[8,30,100],'K'],['s4',14,[12,50,150],'A'],
          ['h1',10,[20,75,250],'Planetă'],['h2',11,[20,80,300],'Rachetă'],['h3',0,[50,200,1000],'Cristal'],['wild',0,[50,250,2000],'WILD'],['scatter',4.6,null,'BONUS']] },
-  hot:{ name:'Fructe Fierbinți', tag:'Nou · Câștig des', desc:'Fructe încinse · 15+ rotiri', isNew:1, k:0.58, wildK:1.25, topK:1.1, fsMult:2, fs:{3:[15,2],4:[20,5],5:[30,20]},
+  hot:{ name:'Fructe Fierbinți', tag:'Nou · Câștig des', desc:'Fructe încinse · 15+ rotiri', isNew:1, k:1.04, wildK:1.25, topK:1.1, fsMult:2, fs:{3:[15,2],4:[20,5],5:[30,20]},
     sym:[['s1',32,[3,10,30],'Cireșe'],['s2',30,[3,10,30],'Lămâie'],['s3',16,[4,14,40],'Portocală'],['s4',12,[5,18,50],'Struguri'],
          ['h1',10,[10,35,120],'Pepene'],['h2',8,[15,50,180],'Șeptar de foc'],['h3',0,[30,120,600],'Stea'],['wild',0,[40,150,1000],'WILD'],['scatter',5.2,null,'BONUS']] }
 };
@@ -865,7 +865,7 @@ $('cashX').addEventListener('click', closeCash);
 $('cash').addEventListener('click', e => { if (e.target === $('cash')) closeCash(); });
 
 // ---------- updates: the iPhone home-screen app has no reload button ----------
-const BUILD = '2026-11-29-3';
+const BUILD = '2026-12-02-1';
 const onWeb = /github\.io$/.test(location.hostname);
 const freshUrl = v => location.pathname + '?v=' + encodeURIComponent(v);
 function reloadNow(v){ syncPlayer().finally(() => location.replace(freshUrl(v || Date.now()))); }
