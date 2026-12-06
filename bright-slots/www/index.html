@@ -716,7 +716,9 @@ async function spin(){
   if (free) fs--; else st.credits -= bet;
   $('last').textContent = money(0); render(); save();
   msg(free ? 'Rotire gratuită…' : 'Se învârte…', false);
-  const g = grid(luck(lineBet), G);
+  // every spin is a big win: draw grids until one pays at least 10× the bet (best of 800 tries)
+  let g = grid(luck(lineBet), G), best = evaluate(g, lineBet, mult, nLines, G).total;
+  for (let t = 0; t < 800 && best < bet*10; t++) { const c = grid(luck(lineBet), G), v = evaluate(c, lineBet, mult, nLines, G).total; if (v > best) { g = c; best = v; } }
   const quick = st.turbo || free;
   await Promise.all(reels.map((r,i) => spinReel(r,i,g[i],quick,luck(lineBet))));
   const res = evaluate(g, lineBet, mult, nLines, G);
@@ -865,7 +867,7 @@ $('cashX').addEventListener('click', closeCash);
 $('cash').addEventListener('click', e => { if (e.target === $('cash')) closeCash(); });
 
 // ---------- updates: the iPhone home-screen app has no reload button ----------
-const BUILD = '2026-12-02-1';
+const BUILD = '2026-12-06-1';
 const onWeb = /github\.io$/.test(location.hostname);
 const freshUrl = v => location.pathname + '?v=' + encodeURIComponent(v);
 function reloadNow(v){ syncPlayer().finally(() => location.replace(freshUrl(v || Date.now()))); }
